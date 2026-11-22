@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>명단 점검 · 1지역 2팀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080d; --bg2:#0e1018; --panel:#141722; --line:#262a38;
+  --text:#e9e6df; --dim:#8a8d9a; --red:#e3162d; --red2:#ff3b4f;
+  --amber:#f5b52e; --green:#2fd27a; --blue:#5b8cff; --paper:#e8dcc0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+   radial-gradient(ellipse 80% 50% at 50% -10%,rgba(227,22,45,.18),transparent 70%),
+   radial-gradient(circle at 85% 12%,rgba(255,240,200,.08),transparent 18%);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ---------- HERO ---------- */
+.hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:60px 0 40px}
+.beacon{position:relative;width:96px;height:90px;margin-bottom:22px}
+.beacon .dome{position:absolute;left:18px;top:0;width:60px;height:62px;border-radius:30px 30px 6px 6px;
+  background:radial-gradient(circle at 40% 30%,#ff8a96,#e3162d 45%,#8f0a18);box-shadow:0 0 40px rgba(227,22,45,.8),0 0 120px rgba(227,22,45,.45);animation:glow 1s infinite alternate}
+.beacon .dome::after{content:"";position:absolute;left:10px;top:8px;width:14px;height:24px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px)}
+.beacon .base{position:absolute;left:6px;bottom:0;width:84px;height:22px;border-radius:6px;background:linear-gradient(#3a3f52,#1b1e2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.beacon::before{content:"";position:absolute;left:50%;top:30px;width:900px;height:900px;transform:translate(-50%,-50%);pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(227,22,45,.28),transparent 12%,transparent 50%,rgba(227,22,45,.28) 50%,transparent 62%,transparent);
+  border-radius:50%;animation:rot 2.4s linear infinite;z-index:-1;mask:radial-gradient(circle,#000 0,transparent 65%);-webkit-mask:radial-gradient(circle,#000 0,transparent 65%)}
+@keyframes rot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes glow{to{filter:brightness(1.35)}}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid rgba(227,22,45,.5);border-radius:999px;
+  font-size:13px;letter-spacing:.15em;color:var(--red2);background:rgba(227,22,45,.08);margin-bottom:26px}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+h1.title{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:clamp(56px,11vw,128px);line-height:.95;letter-spacing:.02em;
+  text-shadow:0 0 30px rgba(227,22,45,.35),4px 4px 0 #000}
+h1.title span{color:var(--red)}
+.sub{margin-top:16px;color:var(--dim);font-size:16px;letter-spacing:.2em}
+.night{margin-top:30px;font-size:clamp(16px,2.2vw,20px);color:var(--paper)}
+.night .cursor{display:inline-block;width:2px;height:1em;background:var(--paper);vertical-align:-3px;margin-left:3px;animation:blink 1s infinite}
+.go{margin-top:38px;display:inline-flex;align-items:center;gap:10px;padding:16px 34px;border-radius:12px;border:none;cursor:pointer;
+  font-family:'Black Han Sans';font-size:22px;color:#fff;background:linear-gradient(180deg,#ff2b44,#b30f22);
+  box-shadow:0 10px 30px rgba(227,22,45,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:.2s;text-decoration:none}
+.go:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(227,22,45,.6)}
+.stats{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+.stat{background:rgba(20,23,34,.8);border:1px solid var(--line);border-radius:12px;padding:12px 20px;min-width:100px}
+.stat b{display:block;font-family:'Black Han Sans';font-size:28px;font-weight:400}
+.stat small{color:var(--dim);font-size:12px;letter-spacing:.1em}
+
+/* ---------- SECTION ---------- */
+section{padding:60px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.sec-no{font-family:'Black Han Sans';color:var(--red);font-size:16px;letter-spacing:.1em}
+.sec-title{font-family:'Black Han Sans';font-weight:400;font-size:clamp(28px,4vw,40px)}
+.sec-desc{color:var(--dim);font-size:14px;width:100%}
+
+/* case file */
+.case{background:linear-gradient(180deg,#171a26,#11131c);border:1px solid var(--line);border-radius:18px;padding:26px;position:relative;overflow:hidden}
+.case::before{content:"CHECK";position:absolute;right:-30px;top:22px;transform:rotate(18deg);font-family:'Black Han Sans';
+  font-size:44px;color:rgba(227,22,45,.08);letter-spacing:.1em;pointer-events:none}
+.case label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}
+.case label em{font-style:normal;color:var(--dim);font-weight:400;font-size:13px;margin-left:6px}
+textarea{width:100%;min-height:220px;resize:vertical;background:#0a0b11;color:var(--text);border:1px solid #2c3142;border-radius:12px;
+  padding:16px;font-size:16px;line-height:1.7;font-family:'Noto Sans KR';outline:none;transition:.2s}
+textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,22,45,.2)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.btn{padding:13px 22px;border-radius:10px;border:1px solid #2f3446;background:#1b1f2c;color:var(--text);cursor:pointer;font-size:15px;font-weight:700;font-family:'Noto Sans KR';transition:.15s}
+.btn:hover{border-color:#4a5068;background:#232838}
+.btn.main{background:linear-gradient(180deg,#ff2b44,#b30f22);border:none;color:#fff;font-family:'Black Han Sans';font-weight:400;font-size:19px;padding:13px 30px;box-shadow:0 8px 22px rgba(227,22,45,.35)}
+.btn.main:hover{filter:brightness(1.1)}
+.sound{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;cursor:pointer;user-select:none}
+.sound input{accent-color:var(--red);width:16px;height:16px}
+
+/* ---------- VERDICT ---------- */
+#report{display:none}
+.verdict{border-radius:18px;padding:28px;text-align:center;margin-bottom:22px;position:relative;overflow:hidden}
+.verdict h3{font-family:'Black Han Sans';font-weight:400;font-size:clamp(30px,5vw,48px)}
+.verdict p{margin-top:8px;font-size:15px;opacity:.9}
+.verdict.bad{background:repeating-linear-gradient(-45deg,rgba(227,22,45,.22) 0 18px,rgba(227,22,45,.12) 18px 36px);border:2px solid var(--red)}
+.verdict.bad h3{color:var(--red2);text-shadow:0 0 20px rgba(227,22,45,.6)}
+.verdict.warn{background:rgba(245,181,46,.1);border:2px solid var(--amber)}
+.verdict.warn h3{color:var(--amber)}
+.verdict.good{background:rgba(47,210,122,.08);border:2px solid var(--green)}
+.verdict.good h3{color:var(--green)}
+.tally{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.tally span{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:999px;font-size:13px}
+
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card .top{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px dashed var(--line)}
+.card .ico{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:22px;flex:none}
+.card .t{font-family:'Black Han Sans';font-size:20px;font-weight:400}
+.card .d{font-size:12px;color:var(--dim);margin-top:2px}
+.card .cnt{margin-left:auto;font-family:'Black Han Sans';font-size:30px}
+.card ul{list-style:none;padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto}
+.card li{background:#0c0e15;border:1px solid #232736;border-radius:10px;padding:10px 12px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.card li .wrong{text-decoration:line-through;text-decoration-color:var(--red);color:#ff98a3}
+.card li .arrow{color:var(--dim)}
+.card li .right{color:var(--green);font-weight:700}
+.card li .zone{margin-left:auto;font-size:11px;color:var(--dim);border:1px solid #2b3040;padding:2px 7px;border-radius:6px}
+.card li .times{background:var(--red);color:#fff;font-size:12px;padding:2px 8px;border-radius:6px;font-weight:700}
+.card .empty{color:var(--dim);font-size:14px;padding:14px 18px 18px}
+.c-typo .ico{background:rgba(227,22,45,.15)} .c-typo .cnt{color:var(--red2)}
+.c-dup .ico{background:rgba(255,120,40,.15)} .c-dup .cnt{color:#ff8a3d}
+.c-unk .ico{background:rgba(160,90,255,.15)} .c-unk .cnt{color:#b98cff}
+.c-num .ico{background:rgba(245,181,46,.15)} .c-num .cnt{color:var(--amber)}
+.card.hot{border-color:rgba(227,22,45,.6);box-shadow:0 0 0 1px rgba(227,22,45,.25),0 10px 30px rgba(227,22,45,.12)}
+
+/* ---------- BOARD ---------- */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.zcol{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.zcol h4{font-family:'Black Han Sans';font-weight:400;font-size:20px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#1a1d2a;border-bottom:1px solid var(--line)}
+.zcol h4 small{font-family:'Noto Sans KR';font-size:12px;color:var(--dim)}
+.zcol .list{padding:10px;display:flex;flex-direction:column;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;background:#0d0f16;border:1px solid #1f2331;font-size:14px;transition:.3s;position:relative}
+.chip .n{width:20px;font-size:11px;color:var(--dim);text-align:right;flex:none}
+.chip .role{margin-left:auto;font-size:10px;padding:2px 6px;border-radius:5px;flex:none}
+.role.r0{background:rgba(227,22,45,.22);color:#ff7a88}
+.role.r1{background:rgba(245,181,46,.18);color:var(--amber)}
+.role.r2{background:rgba(255,120,80,.18);color:#ff9a6b}
+.role.r3{background:rgba(91,140,255,.18);color:#8fb0ff}
+.chip.found{border-color:rgba(47,210,122,.45);background:rgba(47,210,122,.07)}
+.chip.found .nm::after{content:" ✓";color:var(--green);font-weight:700}
+.chip.dup{border-color:#ff8a3d;background:rgba(255,120,40,.12)}
+.chip.dup .nm::after{content:" ×2";color:#ff8a3d;font-weight:700}
+.chip.fix{border-color:var(--amber);background:rgba(245,181,46,.1)}
+.chip.miss{opacity:.38}
+.chip.miss .nm{text-decoration:none}
+.extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.missing-box{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:none}
+.missing-box h5{font-family:'Black Han Sans';font-weight:400;font-size:18px;margin-bottom:10px}
+.missing-box .names{display:flex;flex-wrap:wrap;gap:6px}
+.missing-box .names span{font-size:13px;padding:4px 10px;border-radius:999px;background:#0d0f16;border:1px dashed #3a3f52;color:var(--dim)}
+
+/* ---------- MANUAL ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.step b{font-family:'Black Han Sans';font-weight:400;color:var(--red);font-size:28px;display:block}
+.step h6{font-size:17px;margin:6px 0 6px}
+.step p{font-size:14px;color:var(--dim);line-height:1.6}
+footer{text-align:center;color:#555a6a;font-size:12px;padding:40px 0 60px}
+
+/* ---------- ALARM ---------- */
+#alarm{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;cursor:pointer;padding:20px}
+#alarm.on{display:flex;background:rgba(10,0,2,.82)}
+#alarm .flash{position:absolute;inset:0;background:var(--red);animation:flash .5s infinite alternate}
+@keyframes flash{from{opacity:.85}to{opacity:.25}}
+#alarm .tape{position:absolute;left:-10%;right:-10%;height:46px;background:repeating-linear-gradient(-45deg,#111 0 26px,#f5c400 26px 52px);opacity:.95}
+#alarm .tape.t1{top:9%;transform:rotate(-4deg)} #alarm .tape.t2{bottom:9%;transform:rotate(3deg)}
+#alarm .inner{position:relative}
+#alarm .siren{font-size:84px;animation:spin .6s linear infinite alternate}
+@keyframes spin{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.12)}}
+#alarm h2{font-family:'Black Han Sans';font-weight:400;font-size:clamp(54px,12vw,140px);color:#fff;text-shadow:5px 5px 0 #000,0 0 40px #000;line-height:1}
+#alarm p{margin-top:16px;font-size:clamp(17px,2.6vw,24px);font-weight:900;color:#fff;text-shadow:2px 2px 0 #000}
+#alarm .hint{margin-top:26px;font-size:14px;font-weight:500;opacity:.9}
+body.shake .wrap{animation:shake .45s 3}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,2px)}80%{transform:translate(5px,-2px)}}
+
+@media(max-width:900px){.board{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.board{grid-template-columns:1fr}.sound{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div id="alarm" onclick="closeAlarm()">
+  <div class="flash"></div>
+  <div class="tape t1"></div><div class="tape t2"></div>
+  <div class="inner">
+    <div class="siren">🚨</div>
+    <h2>비상! 비상!</h2>
+    <p id="alarmMsg">명단에 이상이 있어요!</p>
+    <div class="hint">화면을 누르면 점검 결과를 볼 수 있어요</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="beacon"><div class="dome"></div><div class="base"></div></div>
+    <div class="badge"><span class="dot"></span>1지역 2팀 · 명단 점검 시스템</div>
+    <h1 class="title">명단<span>점검</span></h1>
+    <div class="sub">틀린 이름 · 중복 · 없는 이름 체크</div>
+    <div class="night">명단을 붙여넣으면 틀린 이름·중복·없는 이름을 바로 잡아줘요.</div>
+    <a class="go" href="#case">🚨 점검 시작하기</a>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">78</b><small>등록 인원</small></div>
+      <div class="stat"><b>5</b><small>구역</small></div>
+      <div class="stat"><b>조은서</b><small>팀장 · 1구역</small></div>
+    </div>
+  </header>
+
+  <section id="case">
+    <div class="sec-head">
+      <span class="sec-no">STEP 01</span>
+      <h2 class="sec-title">명단 점검</h2>
+      <p class="sec-desc">점검할 명단을 그대로 붙여넣으세요. 줄바꿈, 쉼표, 띄어쓰기, 슬래시(/) 어떤 형식이든 이름만 골라냅니다.</p>
+    </div>
+    <div class="case">
+      <label for="input">점검할 명단 <em>예) 정동진, 신규섭, 이재원3 …</em></label>
+      <textarea id="input" placeholder="여기에 명단을 붙여넣으세요"></textarea>
+      <div class="row">
+        <button class="btn main" onclick="investigate()">🚨 점검 시작</button>
+        <button class="btn" onclick="fillSample()">예시 넣기</button>
+        <button class="btn" onclick="clearAll()">지우기</button>
+        <label class="sound"><input type="checkbox" id="snd" checked> 사이렌 소리</label>
+      </div>
+    </div>
+  </section>
+
+  <section id="report">
+    <div class="sec-head">
+      <span class="sec-no">STEP 02</span>
+      <h2 class="sec-title">점검 결과</h2>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="evidence">
+      <div class="card c-typo" id="cTypo"><div class="top"><div class="ico">✏️</div><div><div class="t">틀린 이름</div><div class="d">오타 → 맞는 이름 추천</div></div><div class="cnt">0</div></div><ul></ul></div>
+      <div class="card c-dup" id="cDup"><div class="top"><div class="ico">👥</div><div><div class="t">중복</div><div class="d">같은 사람이 두 번 이상 들어옴</div></div><div class="cnt">0</div></div><ul></ul></div>
+      <div class="card c-unk" id="cUnk"><div class="top"><div class="ico">❓</div><div><div class="t">없는 이름</div><div class="d">팀 명단에 없는 이름</div></div><div class="cnt">0</div></div><ul></ul></div>
+      <div class="card c-num" id="cNum"><div class="top"><div class="ico">🔢</div><div><div class="t">번호 확인</div><div class="d">동명이인 번호가 빠졌거나 다름</div></div><div class="cnt">0</div></div><ul></ul></div>
+    </div>
+  </section>
+
+  <section id="boardSec">
+    <div class="sec-head">
+      <span class="sec-no">STEP 03</span>
+      <h2 class="sec-title">팀 명단</h2>
+      <p class="sec-desc">1지역 2팀 전체 명단입니다. 점검하면 확인된 사람(✓), 중복(×2), 빠진 사람(흐리게)이 표시됩니다.</p>
+    </div>
+    <div class="legend">
+      <span><i style="background:rgba(47,210,122,.5)"></i>확인됨</span>
+      <span><i style="background:#ff8a3d"></i>중복</span>
+      <span><i style="background:var(--amber)"></i>오타·번호로 확인</span>
+      <span><i style="background:#2a2e3c"></i>명단에 안 나옴</span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="extra" id="extra"></div>
+    <div class="missing-box" id="missingBox"><h5>📋 명단에서 빠진 사람 <span id="missCnt"></span></h5><div class="names" id="missNames"></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-no">GUIDE</span>
+      <h2 class="sec-title">사용 방법</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><b>01</b><h6>명단 붙여넣기</h6><p>카톡이나 메모에 있는 명단을 그대로 복사해서 넣어요. "이름/생섭자, 생섭자" 형식도 괜찮아요.</p></div>
+      <div class="step"><b>02</b><h6>점검 시작</h6><p>78명 팀 명단과 한 명씩 대조해요. 이상이 있으면 비상 사이렌이 울려요.</p></div>
+      <div class="step"><b>03</b><h6>결과 확인</h6><p>틀린 이름은 진짜 이름을 옆에 알려주고, 중복은 몇 번 들어갔는지 보여줘요.</p></div>
+      <div class="step"><b>04</b><h6>팀 명단 확인</h6><p>아래 팀 명단에서 구역별로 누가 빠졌는지 한눈에 볼 수 있어요.</p></div>
+    </div>
+  </section>
+
+  <footer>명단 점검 · 1지역 2팀 조은서 팀장</footer>
+</div>
+
+<script>
+/* ===================== 팀 명단 데이터 ===================== */
+const ZONES = [
+  {zone:'1구역', members:['정동진','신규섭','이재원3','이로운','전주은','임재원','박상현1','이형석','김경민2','정지연1','이시온','노지윤','김선웅','손권찬','정국성','최덕규','김태균','한재휘'],
+   extra:[{name:'조은서',label:'조은서',role:'팀장'},{name:'오민영',label:'오민영(해)',role:''}]},
+  {zone:'2구역', members:['홍은화','안은경','성연하','정가윤','김은지1','염세원','장은진','임문주','김예슬','최아인','김은별','임정결','성연주','신동선']},
+  {zone:'3구역', members:['백승주','김보민','유지은','송재영','최은서','김지환','조준영','허예진','신희준','김지예','송재현','최서려','박민지1','왕소연','김지우2','박보경']},
+  {zone:'4구역', members:['이은빈','이다정','김해린','신경섭','윤서영','박채은','안지연','이유진','김도영1','김세희','김태웅','강연주2','원은영','박은혜','김현하','김민채']},
+  {zone:'5구역', members:['이재민','허성현','이영수','박슬기','변하은','문준혁','김사랑2','이상진','박지수','전상우','오달준','신성윤']}
+];
+/* 직분 (표 색 기준) — 1·4·5구역은 수부구역장 없음 */
+const ROLE_OF = {
+  '정동진':'구역장','홍은화':'구역장','백승주':'구역장','이은빈':'구역장','이재민':'구역장',
+  '안은경':'수부구역장','김보민':'수부구역장',
+  '신규섭':'부구역장','이재원3':'부구역장','이로운':'부구역장',
+  '성연하':'부구역장','정가윤':'부구역장',
+  '유지은':'부구역장',
+  '이다정':'부구역장','김해린':'부구역장','신경섭':'부구역장',
+  '허성현':'부구역장','이영수':'부구역장'
+};
+
+const ROSTER = []; // {name, base, zone, idx, role, label}
+ZONES.forEach(z=>{
+  z.members.forEach((m,i)=>ROSTER.push({name:m, base:m.replace(/\d+$/,''), zone:z.zone, idx:i+1, role:ROLE_OF[m]||'', label:m}));
+  (z.extra||[]).forEach(e=>ROSTER.push({name:e.name, base:e.name, zone:z.zone, idx:0, role:e.role, label:e.label}));
+});
+const BYNAME = new Map(ROSTER.map(r=>[r.name,r]));
+document.getElementById('sTotal').textContent = ROSTER.length;
+
+/* ===================== 한글 자모 비교 ===================== */
+function jamo(s){
+  let o='';
+  for(const ch of s){
+    const c=ch.charCodeAt(0);
+    if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;
+      o+=String.fromCharCode(0x1100+Math.floor(i/588))+String.fromCharCode(0x1161+Math.floor((i%588)/28))+(i%28?String.fromCharCode(0x11A7+i%28):'');
+    } else o+=ch;
+  }
+  return o;
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;
+  }
+  return prev[n];
+}
+function sylDiff(a,b){ if(a.length!==b.length) return 99; let d=0; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) d++; return d; }
+
+/* ===================== 이름 뽑기 ===================== */
+function extract(text){
+  const cleaned = text.replace(/\([^)]*\)|\[[^\]]*\]/g,' ');
+  return cleaned.split(/[\n\r,，、\/·|;:\t ]+/)
+    .map(t=>t.trim()
+      .replace(/^[\d\.\)\-•*#]+(?=[가-힣])/,'')   // 앞 번호 "1." 제거
+      .replace(/[^가-힣0-9]/g,'')
+      .replace(/(님|씨)$/,''))
+    .filter(t=>/[가-힣]/.test(t) && t.replace(/\d/g,'').length>=2);
+}
+
+/* ===================== 판정 ===================== */
+function judge(tok){
+  if(BYNAME.has(tok)) return {type:'ok', who:BYNAME.get(tok)};
+  const base = tok.replace(/\d+$/,'');
+  const sameBase = ROSTER.filter(r=>r.base===base);
+  if(sameBase.length===1){
+    const r=sameBase[0];
+    let why = r.name!==r.base ? (/\d$/.test(tok)?'번호가 달라요':'번호가 빠졌어요') : '번호가 붙으면 안 돼요';
+    return {type:'num', who:r, why};
+  }
+  if(sameBase.length>1) return {type:'unk', why:'동명이인 – 번호를 붙여주세요', cands:sameBase};
+  // 오타 추정
+  const jb = jamo(base); let best=[], bestD=99;
+  ROSTER.forEach(r=>{
+    const d = lev(jb, jamo(r.base));
+    const sd = sylDiff(base, r.base);
+    const ok = d<=2 || (sd===1 && base.length>=3);
+    if(!ok) return;
+    const score = d + (sd===1?0:0.5);
+    if(score<bestD){bestD=score;best=[r];} else if(score===bestD) best.push(r);
+  });
+  if(best.length) return {type:'typo', who:best[0], alts:best.slice(1)};
+  return {type:'unk'};
+}
+
+/* ===================== 점검 ===================== */
+let lastResult=null;
+function investigate(){
+  const toks = extract(document.getElementById('input').value);
+  if(!toks.length){ alert('점검할 명단이 없어요! 명단을 먼저 붙여넣어 주세요.'); return; }
+  const typo=[], unk=[], num=[], seen=new Map();
+  toks.forEach(t=>{
+    const j=judge(t);
+    if(j.type==='typo') typo.push({t,...j});
+    if(j.type==='num') num.push({t,...j});
+    if(j.type==='unk') unk.push({t,...j});
+    if(j.who){ if(!seen.has(j.who.name)) seen.set(j.who.name,{who:j.who,raws:[],fixed:false}); const s=seen.get(j.who.name); s.raws.push(t); if(j.type!=='ok') s.fixed=true; }
+  });
+  const dup=[...seen.values()].filter(s=>s.raws.length>1);
+  const missing=ROSTER.filter(r=>!seen.has(r.name));
+  lastResult={toks,typo,unk,num,dup,missing,seen};
+  render(lastResult);
+  const red = typo.length+dup.length+unk.length;
+  if(red>0){
+    const parts=[]; if(typo.length) parts.push(`틀린 이름 ${typo.length}`); if(dup.length) parts.push(`중복 ${dup.length}`); if(unk.length) parts.push(`없는 이름 ${unk.length}`);
+    document.getElementById('alarmMsg').textContent = parts.join(' · ')+' 발견!';
+    openAlarm();
+  } else {
+    document.getElementById('report').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function li(html){return `<li>${html}</li>`}
+function zoneTag(r){return `<span class="zone">${r.zone}${r.idx?' '+r.idx+'번':''}</span>`}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function fillCard(id, items, emptyMsg){
+  const el=document.getElementById(id);
+  el.querySelector('.cnt').textContent=items.length;
+  el.classList.toggle('hot', items.length>0 && id!=='cNum');
+  const ul=el.querySelector('ul');
+  ul.innerHTML = items.length ? items.join('') : '';
+  let e=el.querySelector('.empty'); if(e) e.remove();
+  if(!items.length){ el.insertAdjacentHTML('beforeend',`<div class="empty">${emptyMsg}</div>`); }
+}
+
+function render(R){
+  document.getElementById('report').style.display='block';
+  const red=R.typo.length+R.dup.length+R.unk.length;
+  const v=document.getElementById('verdict');
+  const found=ROSTER.length-R.missing.length;
+  const tally=`<div class="tally"><span>제출된 이름 ${R.toks.length}개</span><span>확인된 사람 ${found} / ${ROSTER.length}명</span><span>빠진 사람 ${R.missing.length}명</span></div>`;
+  if(red){ v.className='verdict bad'; v.innerHTML=`<h3>🚨 이상 ${red}건 발견</h3><p>아래 결과를 보고 명단을 고쳐주세요.</p>${tally}`; }
+  else if(R.num.length){ v.className='verdict warn'; v.innerHTML=`<h3>⚠️ 번호만 확인하면 끝</h3><p>틀린 이름·중복·없는 이름은 없어요. 번호만 맞춰주세요.</p>${tally}`; }
+  else { v.className='verdict good'; v.innerHTML=`<h3>✅ 이상 없음! 명단 완벽</h3><p>틀린 이름도, 중복도, 모르는 이름도 없어요.</p>${tally}`; }
+
+  fillCard('cTypo', R.typo.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span>${x.alts&&x.alts.length?`<span class="arrow">(또는 ${x.alts.map(a=>a.label).join(', ')})</span>`:''}${zoneTag(x.who)}`)), '틀린 이름 없음 👍');
+  fillCard('cDup', R.dup.map(s=>li(`<span class="right" style="color:#ff8a3d">${s.who.label}</span><span class="times">${s.raws.length}번</span><span class="arrow">${s.raws.map(esc).join(' · ')}</span>${zoneTag(s.who)}`)), '중복 없음 👍');
+  fillCard('cUnk', R.unk.map(x=>li(`<span class="wrong" style="text-decoration:none">${esc(x.t)}</span><span class="arrow">${x.why||'명단에 없는 이름'}</span>`)), '모르는 이름 없음 👍');
+  fillCard('cNum', R.num.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span><span class="arrow">${x.why}</span>${zoneTag(x.who)}`)), '번호 문제 없음 👍');
+
+  renderBoard(R);
+}
+
+/* ===================== 팀 명단 ===================== */
+function chipState(name){
+  if(!lastResult) return '';
+  const s=lastResult.seen.get(name);
+  if(!s) return 'miss';
+  if(s.raws.length>1) return 'dup';
+  if(s.fixed) return 'fix';
+  return 'found';
+}
+function chip(r){
+  const rc = r.role==='팀장'?'r0':r.role==='구역장'?'r1':r.role==='수부구역장'?'r2':r.role==='부구역장'?'r3':'';
+  return `<div class="chip ${chipState(r.name)}"><span class="n">${r.idx||''}</span><span class="nm">${r.label}</span>${r.role&&rc?`<span class="role ${rc}">${r.role}</span>`:''}</div>`;
+}
+function renderBoard(R){
+  document.getElementById('board').innerHTML = ZONES.map(z=>{
+    const ms=ROSTER.filter(r=>r.zone===z.zone);
+    const ok=R?ms.filter(r=>R.seen.has(r.name)).length:null;
+    return `<div class="zcol"><h4>${z.zone}<small>${R?ok+' / ':''}${ms.length}명</small></h4><div class="list">${ms.map(chip).join('')}</div></div>`;
+  }).join('');
+  document.getElementById('extra').innerHTML='';
+  const mb=document.getElementById('missingBox');
+  if(R && R.missing.length){
+    mb.style.display='block';
+    document.getElementById('missCnt').textContent=`(${R.missing.length}명)`;
+    document.getElementById('missNames').innerHTML=R.missing.map(r=>`<span>${r.label} · ${r.zone}</span>`).join('');
+  } else mb.style.display='none';
+}
+
+/* ===================== 비상 ===================== */
+let actx=null, sirenStop=null;
+function siren(){
+  if(!document.getElementById('snd').checked) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='sawtooth'; o.connect(g); g.connect(actx.destination);
+    const t=actx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.05);
+    for(let i=0;i<4;i++){ o.frequency.setValueAtTime(620,t+i*0.6); o.frequency.linearRampToValueAtTime(1150,t+i*0.6+0.3); o.frequency.linearRampToValueAtTime(620,t+i*0.6+0.6); }
+    g.gain.setValueAtTime(0.12,t+2.3); g.gain.exponentialRampToValueAtTime(0.0001,t+2.4);
+    o.start(t); o.stop(t+2.45);
+    sirenStop=()=>{try{o.stop()}catch(e){}};
+  }catch(e){}
+}
+function openAlarm(){
+  document.getElementById('alarm').classList.add('on');
+  document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'),1400);
+  siren();
+}
+function closeAlarm(){
+  document.getElementById('alarm').classList.remove('on');
+  if(sirenStop) sirenStop();
+  document.getElementById('report').scrollIntoView({behavior:'smooth'});
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.getElementById('alarm').classList.contains('on')) closeAlarm(); });
+
+/* ===================== 기타 ===================== */
+function fillSample(){
+  document.getElementById('input').value='정동진, 신규섭, 이재원, 이로운\n홍은화/안은경, 성연하\n백승주 김보민 유지은 최서러\n정동진\n이은빈, 이다정, 김해린, 김태옹\n이재민, 허성현, 홍길동';
+}
+function clearAll(){
+  document.getElementById('input').value='';
+  lastResult=null; document.getElementById('report').style.display='none'; renderBoard(null);
+}
+
+renderBoard(null);
+</script>
+</body>
+</html>
