@@ -71,6 +71,16 @@ section{padding:60px 0}
 textarea{width:100%;min-height:220px;resize:vertical;background:#0a0b11;color:var(--text);border:1px solid #2c3142;border-radius:12px;
   padding:16px;font-size:16px;line-height:1.7;font-family:'Noto Sans KR';outline:none;transition:.2s}
 textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,22,45,.2)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1;min-width:160px;padding:14px 16px;border-radius:12px;border:1px solid #2f3446;background:#0d0f16;color:var(--dim);cursor:pointer;text-align:left;font-family:'Noto Sans KR';transition:.15s}
+.tab b{display:block;font-family:'Black Han Sans';font-weight:400;font-size:20px;color:var(--text)}
+.tab small{font-size:12px}
+.tab.on{border-color:var(--red);background:rgba(227,22,45,.1);box-shadow:0 0 0 3px rgba(227,22,45,.15)}
+.tab.on b{color:var(--red2)}
+.c-pair .ico{background:rgba(91,140,255,.15)} .c-pair .cnt{color:#8fb0ff}
+.c-num .ico{background:rgba(245,181,46,.15)} .c-num .cnt{color:var(--amber)}
+.exam-only{display:none} body.exam .exam-only{display:flex}
+.sec-tag{font-size:11px;padding:2px 7px;border-radius:6px;background:#232838;color:#aab0c4}
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
 .btn{padding:13px 22px;border-radius:10px;border:1px solid #2f3446;background:#1b1f2c;color:var(--text);cursor:pointer;font-size:15px;font-weight:700;font-family:'Noto Sans KR';transition:.15s}
 .btn:hover{border-color:#4a5068;background:#232838}
@@ -112,7 +122,6 @@ textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,22,45,.2)}
 .c-typo .ico{background:rgba(227,22,45,.15)} .c-typo .cnt{color:var(--red2)}
 .c-dup .ico{background:rgba(255,120,40,.15)} .c-dup .cnt{color:#ff8a3d}
 .c-unk .ico{background:rgba(160,90,255,.15)} .c-unk .cnt{color:#b98cff}
-.c-num .ico{background:rgba(245,181,46,.15)} .c-num .cnt{color:var(--amber)}
 .card.hot{border-color:rgba(227,22,45,.6);box-shadow:0 0 0 1px rgba(227,22,45,.25),0 10px 30px rgba(227,22,45,.12)}
 
 /* ---------- BOARD ---------- */
@@ -194,7 +203,7 @@ body.shake .wrap{animation:shake .45s 3}
     <div class="night">명단을 붙여넣으면 틀린 이름·중복·없는 이름을 바로 잡아줘요.</div>
     <a class="go" href="#case">🚨 점검 시작하기</a>
     <div class="stats">
-      <div class="stat"><b id="sTotal">78</b><small>등록 인원</small></div>
+      <div class="stat"><b id="sTotal">77</b><small>등록 인원</small></div>
       <div class="stat"><b>5</b><small>구역</small></div>
       <div class="stat"><b>조은서</b><small>팀장 · 1구역</small></div>
     </div>
@@ -207,7 +216,11 @@ body.shake .wrap{animation:shake .45s 3}
       <p class="sec-desc">점검할 명단을 그대로 붙여넣으세요. 줄바꿈, 쉼표, 띄어쓰기, 슬래시(/) 어떤 형식이든 이름만 골라냅니다.</p>
     </div>
     <div class="case">
-      <label for="input">점검할 명단 <em>예) 정동진, 신규섭, 이재원3 …</em></label>
+      <div class="tabs">
+        <button class="tab on" id="tabAdmin" onclick="setMode('admin')"><b>📋 행정 보고</b><small>중복 있으면 안 돼요 · 1️⃣ 현장출석 아래부터</small></button>
+        <button class="tab" id="tabExam" onclick="setMode('exam')"><b>📝 시험 보고</b><small>대면·온라인·오프라인 + 오프라인 보고 짝 확인</small></button>
+      </div>
+      <label for="input">점검할 명단 <em id="hint">예) 1️⃣ 현장출석 아래에 이름을 적어주세요</em></label>
       <textarea id="input" placeholder="여기에 명단을 붙여넣으세요"></textarea>
       <div class="row">
         <button class="btn main" onclick="investigate()">🚨 점검 시작</button>
@@ -228,7 +241,8 @@ body.shake .wrap{animation:shake .45s 3}
       <div class="card c-typo" id="cTypo"><div class="top"><div class="ico">✏️</div><div><div class="t">틀린 이름</div><div class="d">오타 → 맞는 이름 추천</div></div><div class="cnt">0</div></div><ul></ul></div>
       <div class="card c-dup" id="cDup"><div class="top"><div class="ico">👥</div><div><div class="t">중복</div><div class="d">같은 사람이 두 번 이상 들어옴</div></div><div class="cnt">0</div></div><ul></ul></div>
       <div class="card c-unk" id="cUnk"><div class="top"><div class="ico">❓</div><div><div class="t">없는 이름</div><div class="d">팀 명단에 없는 이름</div></div><div class="cnt">0</div></div><ul></ul></div>
-      <div class="card c-num" id="cNum"><div class="top"><div class="ico">🔢</div><div><div class="t">번호 확인</div><div class="d">동명이인 번호가 빠졌거나 다름</div></div><div class="cnt">0</div></div><ul></ul></div>
+      <div class="card c-pair exam-only" id="cPair"><div class="top"><div class="ico">🔗</div><div><div class="t">오프라인 짝 확인</div><div class="d">오프라인 명단 ↔ 오프라인 보고</div></div><div class="cnt">0</div></div><ul></ul></div>
+      <div class="card c-num exam-only" id="cNum"><div class="top"><div class="ico">🔢</div><div><div class="t">숫자 확인</div><div class="d">적힌 숫자 ↔ 실제 이름 수</div></div><div class="cnt">0</div></div><ul></ul></div>
     </div>
   </section>
 
@@ -241,7 +255,7 @@ body.shake .wrap{animation:shake .45s 3}
     <div class="legend">
       <span><i style="background:rgba(47,210,122,.5)"></i>확인됨</span>
       <span><i style="background:#ff8a3d"></i>중복</span>
-      <span><i style="background:var(--amber)"></i>오타·번호로 확인</span>
+      <span><i style="background:var(--amber)"></i>오타로 확인</span>
       <span><i style="background:#2a2e3c"></i>명단에 안 나옴</span>
     </div>
     <div class="board" id="board"></div>
@@ -255,8 +269,8 @@ body.shake .wrap{animation:shake .45s 3}
       <h2 class="sec-title">사용 방법</h2>
     </div>
     <div class="steps">
-      <div class="step"><b>01</b><h6>명단 붙여넣기</h6><p>카톡이나 메모에 있는 명단을 그대로 복사해서 넣어요. "이름/생섭자, 생섭자" 형식도 괜찮아요.</p></div>
-      <div class="step"><b>02</b><h6>점검 시작</h6><p>78명 팀 명단과 한 명씩 대조해요. 이상이 있으면 비상 사이렌이 울려요.</p></div>
+      <div class="step"><b>01</b><h6>명단 붙여넣기</h6><p>카톡이나 메모에 있는 명단을 그대로 복사해서 넣어요. <b style="display:inline;font-family:inherit;font-size:inherit;color:var(--text)">1️⃣ 현장출석</b> 아래부터 점검해요. 이름 뒤 번호는 자동으로 빼요.</p></div>
+      <div class="step"><b>02</b><h6>점검 시작</h6><p><b style="display:inline;font-family:inherit;font-size:inherit;color:var(--text)">행정 보고</b>는 중복이 있으면 안 되고, <b style="display:inline;font-family:inherit;font-size:inherit;color:var(--text)">시험 보고</b>는 오프라인 명단과 오프라인 보고가 짝이 맞는지도 봐요.</p></div>
       <div class="step"><b>03</b><h6>결과 확인</h6><p>틀린 이름은 진짜 이름을 옆에 알려주고, 중복은 몇 번 들어갔는지 보여줘요.</p></div>
       <div class="step"><b>04</b><h6>팀 명단 확인</h6><p>아래 팀 명단에서 구역별로 누가 빠졌는지 한눈에 볼 수 있어요.</p></div>
     </div>
@@ -268,18 +282,18 @@ body.shake .wrap{animation:shake .45s 3}
 <script>
 /* ===================== 팀 명단 데이터 ===================== */
 const ZONES = [
-  {zone:'1구역', members:['정동진','신규섭','이재원3','이로운','전주은','임재원','박상현1','이형석','김경민2','정지연1','이시온','노지윤','김선웅','손권찬','정국성','최덕규','김태균','한재휘'],
+  {zone:'1구역', members:['정동진','신규섭','이재원','이로운','전주은','임재원','박상현','이형석','김경민','정지연','이시온','노지윤','김선웅','손권찬','정국성','최덕규','김태균','한재휘'],
    extra:[{name:'조은서',label:'조은서',role:'팀장'},{name:'오민영',label:'오민영(해)',role:''}]},
-  {zone:'2구역', members:['홍은화','안은경','성연하','정가윤','김은지1','염세원','장은진','임문주','김예슬','최아인','김은별','임정결','성연주','신동선']},
-  {zone:'3구역', members:['백승주','김보민','유지은','송재영','최은서','김지환','조준영','허예진','신희준','김지예','송재현','최서려','박민지1','왕소연','김지우2','박보경']},
-  {zone:'4구역', members:['이은빈','이다정','김해린','신경섭','윤서영','박채은','안지연','이유진','김도영1','김세희','김태웅','강연주2','원은영','박은혜','김현하','김민채']},
-  {zone:'5구역', members:['이재민','허성현','이영수','박슬기','변하은','문준혁','김사랑2','이상진','박지수','전상우','오달준','신성윤']}
+  {zone:'2구역', members:['홍은화','안은경','성연하','정가윤','김은지','염세원','장은진','임문주','김예슬','최아인','김은별','임정결','성연주','신동선']},
+  {zone:'3구역', members:['백승주','김보민','유지은','송재영','최은서','김지환','조준영','허예진','신희준','김지예','송재현','최서려','박민지','왕소연','김지우','박보경']},
+  {zone:'4구역', members:['이은빈','이다정','김해린','신경섭','윤서영','박채은','안지연','이유진','김도영','김세희','김태용','원은영','박은혜','김현하','김민채']},
+  {zone:'5구역', members:['이재민','허성현','이영수','박슬기','변하은','문준혁','김사랑','이상진','박지수','전상우','오달준','신성윤']}
 ];
 /* 직분 (표 색 기준) — 1·4·5구역은 수부구역장 없음 */
 const ROLE_OF = {
   '정동진':'구역장','홍은화':'구역장','백승주':'구역장','이은빈':'구역장','이재민':'구역장',
   '안은경':'수부구역장','김보민':'수부구역장',
-  '신규섭':'부구역장','이재원3':'부구역장','이로운':'부구역장',
+  '신규섭':'부구역장','이재원':'부구역장','이로운':'부구역장',
   '성연하':'부구역장','정가윤':'부구역장',
   '유지은':'부구역장',
   '이다정':'부구역장','김해린':'부구역장','신경섭':'부구역장',
@@ -292,6 +306,8 @@ ZONES.forEach(z=>{
   (z.extra||[]).forEach(e=>ROSTER.push({name:e.name, base:e.name, zone:z.zone, idx:0, role:e.role, label:e.label}));
 });
 const BYNAME = new Map(ROSTER.map(r=>[r.name,r]));
+/* 개편으로 빠진 사람 — 점검할 때 제외 */
+const REMOVED = ['강연주'];
 document.getElementById('sTotal').textContent = ROSTER.length;
 
 /* ===================== 한글 자모 비교 ===================== */
@@ -319,26 +335,23 @@ function sylDiff(a,b){ if(a.length!==b.length) return 99; let d=0; for(let i=0;i
 
 /* ===================== 이름 뽑기 ===================== */
 function extract(text){
-  const cleaned = text.replace(/\([^)]*\)|\[[^\]]*\]/g,' ');
+  let lines = text.split(/\r?\n/);
+  const start = lines.findIndex(l=>l.includes('현장출석'));
+  if(start>=0) lines = lines.slice(start+1);          // 1️⃣ 현장출석 아래부터만 점검
+  lines = lines.filter(l=>!l.includes('\u20E3'));     // 2️⃣ 같은 제목 줄은 건너뜀
+  const cleaned = lines.join('\n').replace(/\([^)]*\)|\[[^\]]*\]/g,' ');
   return cleaned.split(/[\n\r,，、\/·|;:\t ]+/)
     .map(t=>t.trim()
-      .replace(/^[\d\.\)\-•*#]+(?=[가-힣])/,'')   // 앞 번호 "1." 제거
-      .replace(/[^가-힣0-9]/g,'')
+      .replace(/[^가-힣]/g,'')                          // 번호·기호 모두 제거
       .replace(/(님|씨)$/,''))
-    .filter(t=>/[가-힣]/.test(t) && t.replace(/\d/g,'').length>=2);
+    .filter(t=>t.length>=2);
 }
 
 /* ===================== 판정 ===================== */
 function judge(tok){
   if(BYNAME.has(tok)) return {type:'ok', who:BYNAME.get(tok)};
-  const base = tok.replace(/\d+$/,'');
-  const sameBase = ROSTER.filter(r=>r.base===base);
-  if(sameBase.length===1){
-    const r=sameBase[0];
-    let why = r.name!==r.base ? (/\d$/.test(tok)?'번호가 달라요':'번호가 빠졌어요') : '번호가 붙으면 안 돼요';
-    return {type:'num', who:r, why};
-  }
-  if(sameBase.length>1) return {type:'unk', why:'동명이인 – 번호를 붙여주세요', cands:sameBase};
+  if(REMOVED.includes(tok)) return {type:'unk', why:'개편으로 명단에서 빠진 사람이에요'};
+  const base = tok;
   // 오타 추정
   const jb = jamo(base); let best=[], bestD=99;
   ROSTER.forEach(r=>{
@@ -353,26 +366,95 @@ function judge(tok){
   return {type:'unk'};
 }
 
+/* ===================== 모드 ===================== */
+let MODE='admin';
+function setMode(m){
+  MODE=m;
+  document.body.classList.toggle('exam', m==='exam');
+  document.getElementById('tabAdmin').classList.toggle('on', m==='admin');
+  document.getElementById('tabExam').classList.toggle('on', m==='exam');
+  document.getElementById('hint').textContent = m==='admin'
+    ? '예) 1️⃣ 현장출석 아래에 이름을 적어주세요'
+    : '예) 대면 : 53 / 온라인 : 9 / 오프라인 : 15 / ➖오프라인 보고';
+  lastResult=null; document.getElementById('report').style.display='none'; renderBoard(null);
+}
+
+/* ===================== 시험 보고 읽기 ===================== */
+const SECS=['대면','온라인','오프라인'];
+function nameToks(line){
+  return line.replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[\s,，、\/·|;:]+/)
+    .map(t=>t.replace(/[^가-힣]/g,'').replace(/(님|씨)$/,'')).filter(t=>t.length>=2);
+}
+function parseExam(text){
+  const out={items:[], report:[], stated:{}};
+  let sec=null;
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    if(/오프라인\s*보고/.test(line)){ sec='report'; continue; }
+    const h=line.match(/^[^가-힣]*(대면|온라인|오프라인)\s*[:：]?\s*(\d+)?\s*$/);
+    if(h){ sec=h[1]; if(h[2]) out.stated[sec]=+h[2]; continue; }
+    if(!sec){ const m=line.match(/(\d+)\s*\/\s*(\d+)/); if(m){ out.stated.done=+m[1]; out.stated.total=+m[2]; } continue; }
+    if(line.startsWith('*')) continue;
+    if(sec==='report'){
+      if(!line.includes('/') || line.includes('소속')) continue;
+      const nm=(line.split('/')[1]||'').replace(/[^가-힣]/g,'');
+      if(nm.length>=2) out.report.push(nm);
+      continue;
+    }
+    nameToks(line).forEach(t=>out.items.push({t,sec}));
+  }
+  return out;
+}
+
 /* ===================== 점검 ===================== */
 let lastResult=null;
+function addSeen(seen,j,t,sec){
+  if(!j.who) return;
+  if(!seen.has(j.who.name)) seen.set(j.who.name,{who:j.who,raws:[],fixed:false});
+  const s=seen.get(j.who.name); s.raws.push(sec?`${t}(${sec})`:t); if(j.type!=='ok') s.fixed=true;
+}
 function investigate(){
-  const toks = extract(document.getElementById('input').value);
-  if(!toks.length){ alert('점검할 명단이 없어요! 명단을 먼저 붙여넣어 주세요.'); return; }
-  const typo=[], unk=[], num=[], seen=new Map();
-  toks.forEach(t=>{
-    const j=judge(t);
-    if(j.type==='typo') typo.push({t,...j});
-    if(j.type==='num') num.push({t,...j});
-    if(j.type==='unk') unk.push({t,...j});
-    if(j.who){ if(!seen.has(j.who.name)) seen.set(j.who.name,{who:j.who,raws:[],fixed:false}); const s=seen.get(j.who.name); s.raws.push(t); if(j.type!=='ok') s.fixed=true; }
-  });
-  const dup=[...seen.values()].filter(s=>s.raws.length>1);
+  const text=document.getElementById('input').value;
+  const typo=[], unk=[], pair=[], nums=[], seen=new Map();
+  let toks=[], dup=[];
+  if(MODE==='admin'){
+    toks = extract(text);
+    if(!toks.length){ alert('점검할 명단이 없어요! 명단을 먼저 붙여넣어 주세요.'); return; }
+    toks.forEach(t=>{ const j=judge(t);
+      if(j.type==='typo') typo.push({t,...j}); if(j.type==='unk') unk.push({t,...j});
+      addSeen(seen,j,t); });
+    dup=[...seen.values()].filter(s=>s.raws.length>1);
+  } else {
+    const E=parseExam(text);
+    if(!E.items.length){ alert('대면 / 온라인 / 오프라인 칸을 찾지 못했어요! 예시 형식을 확인해 주세요.'); return; }
+    toks=E.items.map(x=>x.t);
+    const offline=new Set();
+    E.items.forEach(({t,sec})=>{ const j=judge(t);
+      if(j.type==='typo') typo.push({t,sec,...j}); if(j.type==='unk') unk.push({t,sec,...j});
+      addSeen(seen,j,t,sec); if(sec==='오프라인'&&j.who) offline.add(j.who.name); });
+    dup=[...seen.values()].filter(s=>s.raws.length>1);
+    // 오프라인 보고
+    const rep=new Map();
+    E.report.forEach(t=>{ const j=judge(t);
+      if(j.type==='typo') typo.push({t,sec:'오프라인 보고',...j}); if(j.type==='unk') unk.push({t,sec:'오프라인 보고',...j});
+      if(j.who){ if(!rep.has(j.who.name)) rep.set(j.who.name,{who:j.who,raws:[]}); rep.get(j.who.name).raws.push(t+'(오프라인 보고)'); } });
+    rep.forEach(r=>{ if(r.raws.length>1) dup.push(r); });
+    offline.forEach(n=>{ if(!rep.has(n)) pair.push({who:BYNAME.get(n), msg:'오프라인 명단엔 있는데 <b>오프라인 보고에 없어요</b>'}); });
+    rep.forEach((r,n)=>{ if(!offline.has(n)) pair.push({who:r.who, msg:'오프라인 보고엔 있는데 <b>오프라인 명단에 없어요</b>'}); });
+    // 숫자
+    const cnt={}; SECS.forEach(k=>cnt[k]=E.items.filter(x=>x.sec===k).length);
+    SECS.forEach(k=>{ if(E.stated[k]!=null && E.stated[k]!==cnt[k]) nums.push(`${k} : 적힌 숫자 <b>${E.stated[k]}</b> · 실제 이름 <b>${cnt[k]}</b>명`); });
+    if(E.stated.done!=null && E.stated.done!==cnt['대면']+cnt['온라인']) nums.push(`응시 ${E.stated.done} : 대면+온라인 실제 <b>${cnt['대면']+cnt['온라인']}</b>명`);
+    if(E.stated.total!=null && E.stated.total!==ROSTER.length) nums.push(`전체 ${E.stated.total} : 팀 명단은 <b>${ROSTER.length}</b>명`);
+    if(E.report.length!==cnt['오프라인']) nums.push(`오프라인 명단 <b>${cnt['오프라인']}</b>명 · 오프라인 보고 <b>${E.report.length}</b>명`);
+  }
   const missing=ROSTER.filter(r=>!seen.has(r.name));
-  lastResult={toks,typo,unk,num,dup,missing,seen};
+  lastResult={toks,typo,unk,dup,pair,nums,missing,seen};
   render(lastResult);
-  const red = typo.length+dup.length+unk.length;
+  const red = typo.length+dup.length+unk.length+pair.length+nums.length;
   if(red>0){
     const parts=[]; if(typo.length) parts.push(`틀린 이름 ${typo.length}`); if(dup.length) parts.push(`중복 ${dup.length}`); if(unk.length) parts.push(`없는 이름 ${unk.length}`);
+    if(pair.length) parts.push(`오프라인 짝 ${pair.length}`); if(nums.length) parts.push(`숫자 ${nums.length}`);
     document.getElementById('alarmMsg').textContent = parts.join(' · ')+' 발견!';
     openAlarm();
   } else {
@@ -387,7 +469,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function fillCard(id, items, emptyMsg){
   const el=document.getElementById(id);
   el.querySelector('.cnt').textContent=items.length;
-  el.classList.toggle('hot', items.length>0 && id!=='cNum');
+  el.classList.toggle('hot', items.length>0);
   const ul=el.querySelector('ul');
   ul.innerHTML = items.length ? items.join('') : '';
   let e=el.querySelector('.empty'); if(e) e.remove();
@@ -396,19 +478,19 @@ function fillCard(id, items, emptyMsg){
 
 function render(R){
   document.getElementById('report').style.display='block';
-  const red=R.typo.length+R.dup.length+R.unk.length;
+  const red=R.typo.length+R.dup.length+R.unk.length+R.pair.length+R.nums.length;
   const v=document.getElementById('verdict');
   const found=ROSTER.length-R.missing.length;
   const tally=`<div class="tally"><span>제출된 이름 ${R.toks.length}개</span><span>확인된 사람 ${found} / ${ROSTER.length}명</span><span>빠진 사람 ${R.missing.length}명</span></div>`;
   if(red){ v.className='verdict bad'; v.innerHTML=`<h3>🚨 이상 ${red}건 발견</h3><p>아래 결과를 보고 명단을 고쳐주세요.</p>${tally}`; }
-  else if(R.num.length){ v.className='verdict warn'; v.innerHTML=`<h3>⚠️ 번호만 확인하면 끝</h3><p>틀린 이름·중복·없는 이름은 없어요. 번호만 맞춰주세요.</p>${tally}`; }
   else { v.className='verdict good'; v.innerHTML=`<h3>✅ 이상 없음! 명단 완벽</h3><p>틀린 이름도, 중복도, 모르는 이름도 없어요.</p>${tally}`; }
 
-  fillCard('cTypo', R.typo.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span>${x.alts&&x.alts.length?`<span class="arrow">(또는 ${x.alts.map(a=>a.label).join(', ')})</span>`:''}${zoneTag(x.who)}`)), '틀린 이름 없음 👍');
+  fillCard('cTypo', R.typo.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span>${x.sec?`<span class="sec-tag">${x.sec}</span>`:''}${x.alts&&x.alts.length?`<span class="arrow">(또는 ${x.alts.map(a=>a.label).join(', ')})</span>`:''}${zoneTag(x.who)}`)), '틀린 이름 없음 👍');
   fillCard('cDup', R.dup.map(s=>li(`<span class="right" style="color:#ff8a3d">${s.who.label}</span><span class="times">${s.raws.length}번</span><span class="arrow">${s.raws.map(esc).join(' · ')}</span>${zoneTag(s.who)}`)), '중복 없음 👍');
-  fillCard('cUnk', R.unk.map(x=>li(`<span class="wrong" style="text-decoration:none">${esc(x.t)}</span><span class="arrow">${x.why||'명단에 없는 이름'}</span>`)), '모르는 이름 없음 👍');
-  fillCard('cNum', R.num.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span><span class="arrow">${x.why}</span>${zoneTag(x.who)}`)), '번호 문제 없음 👍');
+  fillCard('cUnk', R.unk.map(x=>li(`<span class="wrong" style="text-decoration:none">${esc(x.t)}</span>${x.sec?`<span class="sec-tag">${x.sec}</span>`:''}<span class="arrow">${x.why||'명단에 없는 이름'}</span>`)), '모르는 이름 없음 👍');
 
+  fillCard('cPair', R.pair.map(x=>li(`<span class="right" style="color:#8fb0ff">${x.who.label}</span><span class="arrow">${x.msg}</span>${zoneTag(x.who)}`)), '오프라인 짝 모두 맞아요 👍');
+  fillCard('cNum', R.nums.map(x=>li(`<span class="arrow" style="color:var(--text)">${x}</span>`)), '숫자 모두 맞아요 👍');
   renderBoard(R);
 }
 
@@ -468,8 +550,62 @@ function closeAlarm(){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.getElementById('alarm').classList.contains('on')) closeAlarm(); });
 
 /* ===================== 기타 ===================== */
+const EXAM_SAMPLE=`❇️ 시험 응시율 보고
+
+▪️2팀 61/77
+대면 : 52
+1 조은서 정동진 신규섭 이재원 이로운 이형석 정지연 박상현 최덕규 정국성 임재원 김경민 한재휘 김태균
+2 홍은화 안은경 성연하 정가윤 최아인 김은지 임문주 신동선 염세원
+3 백승주 김보민 유지은 김지환 허예진 최은서 김지예 박보경 신희준 왕소연 박민지
+4 이은빈 이다정 김해린 신경섭 김현하 김세희 김민채 박은혜 윤서영
+5 이재민 허성현 이영수 전상우 신성윤 김사랑 박지수 문준혁 변하은
+
+온라인 : 9
+1 전주은 김선웅
+2 임정결
+3 조준영 최서려 송재영
+4 안지연 김태용 박채은
+5
+
+오프라인 : 15
+1 이시온 노지윤 손권찬
+2 성연주 장은진 김예슬 김은별
+3 송재현 김지우
+4 원은영 김도영 이유진
+5 오달준 박지수 이상진
+
+➖오프라인 보고
+소속/이름/고유번호/사유/시험 방법(오프라인OR소통불가)
+
+1
+대학1-2-1/이시온/00000000-00000/❌/마음부족/소통불가
+대학1-2-1/노지윤/00000000-00000/❌/마음부족/소통불가
+대학1-2-1/손권찬/00000000-00000/❌/마음부족/오프라인
+
+2
+대학1-2-2/성연주/00000000-00000/❌/마음부족/소통불가
+대학1-2-2/장은진/00000000-00000/❌/마음부족/소통불가
+대학1-2-2/김예슬/00000000-00000/❌/마음부족/오프라인
+대학1-2-2/김은별/00000000-00000/❌/마음부족/오프라인
+
+3
+대학1-2-3/김지우/00000000-00000/❌/마음부족/오프라인
+대학1-2-3/송재현/00000000-00000/❌/마음부족/소통불가
+
+4
+대학1-2-4/원은영/00000000-00000/❌/마음부족/오프라인
+대학1-2-4/김도영/00000000-00000/❌/마음부족/오프라인
+대학1-2-4/이유진/00000000-00000/❌/마음부족/오프라인
+
+5
+대학1-2-5/오달준/00000000-00000/❌/마음부족/소통불가
+대학1-2-5/박슬기/00000000-00000/❌/마음부족/소통불가
+대학1-2-5/이상진/00000000-00000/❌/문맹자/소통불가
+
+🔺자정까지`;
 function fillSample(){
-  document.getElementById('input').value='정동진, 신규섭, 이재원, 이로운\n홍은화/안은경, 성연하\n백승주 김보민 유지은 최서러\n정동진\n이은빈, 이다정, 김해린, 김태옹\n이재민, 허성현, 홍길동';
+  if(MODE==='exam'){ document.getElementById('input').value=EXAM_SAMPLE; return; }
+  document.getElementById('input').value='11/22 1지역 2팀 점검\n\n1️⃣ 현장출석\n정동진, 신규섭, 이재원3, 이로운\n홍은화/안은경, 성연하\n백승주 김보민 유지은 최서러\n정동진\n이은빈, 이다정, 김해린, 김태옹\n이재민, 허성현, 홍길동\n\n2️⃣ 줌출석\n김지우2, 박민지';
 }
 function clearAll(){
   document.getElementById('input').value='';
