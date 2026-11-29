@@ -310,6 +310,9 @@ const IGNORE = new Set(['오전','정오','저녁','인증오류','인증안함'
 function isName(t){ return t.length>=2 && !IGNORE.has(t) && !IGNORE.has(t.replace(/(의)?명단$/,'')); }
 /* 개편으로 빠진 사람 — 점검할 때 제외 */
 const REMOVED = ['강연주'];
+/* 시험 보고에서만 빠지는 사람 (행정 보고에는 포함) */
+const EXAM_SKIP = ['오민영'];
+function team(){ return MODE==='exam' ? ROSTER.filter(r=>!EXAM_SKIP.includes(r.name)) : ROSTER; }
 document.getElementById('sTotal').textContent = ROSTER.length;
 
 /* ===================== 한글 자모 비교 ===================== */
@@ -447,10 +450,10 @@ function investigate(){
     const cnt={}; SECS.forEach(k=>cnt[k]=E.items.filter(x=>x.sec===k).length);
     SECS.forEach(k=>{ if(E.stated[k]!=null && E.stated[k]!==cnt[k]) nums.push(`${k} : 적힌 숫자 <b>${E.stated[k]}</b> · 실제 이름 <b>${cnt[k]}</b>명`); });
     if(E.stated.done!=null && E.stated.done!==cnt['대면']+cnt['온라인']) nums.push(`응시 ${E.stated.done} : 대면+온라인 실제 <b>${cnt['대면']+cnt['온라인']}</b>명`);
-    if(E.stated.total!=null && E.stated.total!==ROSTER.length) nums.push(`전체 ${E.stated.total} : 팀 명단은 <b>${ROSTER.length}</b>명`);
+    if(E.stated.total!=null && E.stated.total!==team().length) nums.push(`전체 ${E.stated.total} : 시험 대상은 <b>${team().length}</b>명`);
     if(E.report.length!==cnt['오프라인']) nums.push(`오프라인 명단 <b>${cnt['오프라인']}</b>명 · 오프라인 보고 <b>${E.report.length}</b>명`);
   }
-  const missing=ROSTER.filter(r=>!seen.has(r.name));
+  const missing=team().filter(r=>!seen.has(r.name));
   lastResult={toks,typo,unk,dup,pair,nums,missing,seen};
   render(lastResult);
   const red = typo.length+dup.length+pair.length+nums.length;
@@ -482,8 +485,8 @@ function render(R){
   document.getElementById('report').style.display='block';
   const red=R.typo.length+R.dup.length+R.pair.length+R.nums.length;
   const v=document.getElementById('verdict');
-  const found=ROSTER.length-R.missing.length;
-  const tally=`<div class="tally"><span>제출된 이름 ${R.toks.length}개</span><span>확인된 사람 ${found} / ${ROSTER.length}명</span><span>빠진 사람 ${R.missing.length}명</span></div>`;
+  const found=team().length-R.missing.length;
+  const tally=`<div class="tally"><span>제출된 이름 ${R.toks.length}개</span><span>확인된 사람 ${found} / ${team().length}명</span><span>빠진 사람 ${R.missing.length}명</span></div>`;
   if(red){ v.className='verdict bad'; v.innerHTML=`<h3>🚨 이상 ${red}건 발견</h3><p>아래 결과를 보고 명단을 고쳐주세요.</p>${tally}`; }
   else { v.className='verdict good'; v.innerHTML=`<h3>✅ 이상 없음! 명단 완벽</h3><p>틀린 이름도, 중복도 없어요.</p>${tally}`; }
 
@@ -511,7 +514,7 @@ function chip(r){
 }
 function renderBoard(R){
   document.getElementById('board').innerHTML = ZONES.map(z=>{
-    const ms=ROSTER.filter(r=>r.zone===z.zone);
+    const ms=team().filter(r=>r.zone===z.zone);
     const ok=R?ms.filter(r=>R.seen.has(r.name)).length:null;
     return `<div class="zcol"><h4>${z.zone}<small>${R?ok+' / ':''}${ms.length}명</small></h4><div class="list">${ms.map(chip).join('')}</div></div>`;
   }).join('');
