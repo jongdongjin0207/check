@@ -240,7 +240,6 @@ body.shake .wrap{animation:shake .45s 3}
     <div class="evidence">
       <div class="card c-typo" id="cTypo"><div class="top"><div class="ico">✏️</div><div><div class="t">틀린 이름</div><div class="d">오타 → 맞는 이름 추천</div></div><div class="cnt">0</div></div><ul></ul></div>
       <div class="card c-dup" id="cDup"><div class="top"><div class="ico">👥</div><div><div class="t">중복</div><div class="d">같은 사람이 두 번 이상 들어옴</div></div><div class="cnt">0</div></div><ul></ul></div>
-      <div class="card c-unk" id="cUnk"><div class="top"><div class="ico">❓</div><div><div class="t">없는 이름</div><div class="d">팀 명단에 없는 이름</div></div><div class="cnt">0</div></div><ul></ul></div>
       <div class="card c-pair exam-only" id="cPair"><div class="top"><div class="ico">🔗</div><div><div class="t">오프라인 짝 확인</div><div class="d">오프라인 명단 ↔ 오프라인 보고</div></div><div class="cnt">0</div></div><ul></ul></div>
       <div class="card c-num exam-only" id="cNum"><div class="top"><div class="ico">🔢</div><div><div class="t">숫자 확인</div><div class="d">적힌 숫자 ↔ 실제 이름 수</div></div><div class="cnt">0</div></div><ul></ul></div>
     </div>
@@ -306,6 +305,9 @@ ZONES.forEach(z=>{
   (z.extra||[]).forEach(e=>ROSTER.push({name:e.name, base:e.name, zone:z.zone, idx:0, role:e.role, label:e.label}));
 });
 const BYNAME = new Map(ROSTER.map(r=>[r.name,r]));
+/* 보고 양식의 칸 이름 — 이름으로 치지 않음 */
+const IGNORE = new Set(['오전','정오','저녁','인증오류','인증안함','인증만','대체시','심방예배','영상예배','온라인예배','일회성결석','병가','임신','출산','핍박','학업','직장','사유파악안됨','개인사정','믿음부족','연속결석','장기결석','관리가능','관리불가능','기타인원','기타','예배출석','보고','명단','현장출석','줌출석','대면','온라인','오프라인','인원','결석','출석','사유','인증']);
+function isName(t){ return t.length>=2 && !IGNORE.has(t) && !IGNORE.has(t.replace(/(의)?명단$/,'')); }
 /* 개편으로 빠진 사람 — 점검할 때 제외 */
 const REMOVED = ['강연주'];
 document.getElementById('sTotal').textContent = ROSTER.length;
@@ -344,7 +346,7 @@ function extract(text){
     .map(t=>t.trim()
       .replace(/[^가-힣]/g,'')                          // 번호·기호 모두 제거
       .replace(/(님|씨)$/,''))
-    .filter(t=>t.length>=2);
+    .filter(isName);
 }
 
 /* ===================== 판정 ===================== */
@@ -383,7 +385,7 @@ function setMode(m){
 const SECS=['대면','온라인','오프라인'];
 function nameToks(line){
   return line.replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[\s,，、\/·|;:]+/)
-    .map(t=>t.replace(/[^가-힣]/g,'').replace(/(님|씨)$/,'')).filter(t=>t.length>=2);
+    .map(t=>t.replace(/[^가-힣]/g,'').replace(/(님|씨)$/,'')).filter(isName);
 }
 function parseExam(text){
   const out={items:[], report:[], stated:{}};
@@ -451,9 +453,9 @@ function investigate(){
   const missing=ROSTER.filter(r=>!seen.has(r.name));
   lastResult={toks,typo,unk,dup,pair,nums,missing,seen};
   render(lastResult);
-  const red = typo.length+dup.length+unk.length+pair.length+nums.length;
+  const red = typo.length+dup.length+pair.length+nums.length;
   if(red>0){
-    const parts=[]; if(typo.length) parts.push(`틀린 이름 ${typo.length}`); if(dup.length) parts.push(`중복 ${dup.length}`); if(unk.length) parts.push(`없는 이름 ${unk.length}`);
+    const parts=[]; if(typo.length) parts.push(`틀린 이름 ${typo.length}`); if(dup.length) parts.push(`중복 ${dup.length}`);
     if(pair.length) parts.push(`오프라인 짝 ${pair.length}`); if(nums.length) parts.push(`숫자 ${nums.length}`);
     document.getElementById('alarmMsg').textContent = parts.join(' · ')+' 발견!';
     openAlarm();
@@ -478,16 +480,16 @@ function fillCard(id, items, emptyMsg){
 
 function render(R){
   document.getElementById('report').style.display='block';
-  const red=R.typo.length+R.dup.length+R.unk.length+R.pair.length+R.nums.length;
+  const red=R.typo.length+R.dup.length+R.pair.length+R.nums.length;
   const v=document.getElementById('verdict');
   const found=ROSTER.length-R.missing.length;
   const tally=`<div class="tally"><span>제출된 이름 ${R.toks.length}개</span><span>확인된 사람 ${found} / ${ROSTER.length}명</span><span>빠진 사람 ${R.missing.length}명</span></div>`;
   if(red){ v.className='verdict bad'; v.innerHTML=`<h3>🚨 이상 ${red}건 발견</h3><p>아래 결과를 보고 명단을 고쳐주세요.</p>${tally}`; }
-  else { v.className='verdict good'; v.innerHTML=`<h3>✅ 이상 없음! 명단 완벽</h3><p>틀린 이름도, 중복도, 모르는 이름도 없어요.</p>${tally}`; }
+  else { v.className='verdict good'; v.innerHTML=`<h3>✅ 이상 없음! 명단 완벽</h3><p>틀린 이름도, 중복도 없어요.</p>${tally}`; }
 
   fillCard('cTypo', R.typo.map(x=>li(`<span class="wrong">${esc(x.t)}</span><span class="arrow">→</span><span class="right">${x.who.label}</span>${x.sec?`<span class="sec-tag">${x.sec}</span>`:''}${x.alts&&x.alts.length?`<span class="arrow">(또는 ${x.alts.map(a=>a.label).join(', ')})</span>`:''}${zoneTag(x.who)}`)), '틀린 이름 없음 👍');
   fillCard('cDup', R.dup.map(s=>li(`<span class="right" style="color:#ff8a3d">${s.who.label}</span><span class="times">${s.raws.length}번</span><span class="arrow">${s.raws.map(esc).join(' · ')}</span>${zoneTag(s.who)}`)), '중복 없음 👍');
-  fillCard('cUnk', R.unk.map(x=>li(`<span class="wrong" style="text-decoration:none">${esc(x.t)}</span>${x.sec?`<span class="sec-tag">${x.sec}</span>`:''}<span class="arrow">${x.why||'명단에 없는 이름'}</span>`)), '모르는 이름 없음 👍');
+  if(0) fillCard('cUnk', R.unk.map(x=>li(`<span class="wrong" style="text-decoration:none">${esc(x.t)}</span>${x.sec?`<span class="sec-tag">${x.sec}</span>`:''}<span class="arrow">${x.why||'명단에 없는 이름'}</span>`)), '모르는 이름 없음 👍');
 
   fillCard('cPair', R.pair.map(x=>li(`<span class="right" style="color:#8fb0ff">${x.who.label}</span><span class="arrow">${x.msg}</span>${zoneTag(x.who)}`)), '오프라인 짝 모두 맞아요 👍');
   fillCard('cNum', R.nums.map(x=>li(`<span class="arrow" style="color:var(--text)">${x}</span>`)), '숫자 모두 맞아요 👍');
