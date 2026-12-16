@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>명단 점검 · 1지역 2팀</title>
+<title>명단 점검 · 1지역 3팀</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,22,45,.2)}
 /* ---------- BOARD ---------- */
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:16px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.board{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .zcol{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .zcol h4{font-family:'Black Han Sans';font-weight:400;font-size:20px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#1a1d2a;border-bottom:1px solid var(--line)}
 .zcol h4 small{font-family:'Noto Sans KR';font-size:12px;color:var(--dim)}
@@ -197,15 +197,15 @@ body.shake .wrap{animation:shake .45s 3}
 
   <header class="hero">
     <div class="beacon"><div class="dome"></div><div class="base"></div></div>
-    <div class="badge"><span class="dot"></span>1지역 2팀 · 명단 점검 시스템</div>
+    <div class="badge"><span class="dot"></span>1지역 3팀 · 명단 점검 시스템</div>
     <h1 class="title">명단<span>점검</span></h1>
     <div class="sub">틀린 이름 · 중복 · 없는 이름 체크</div>
     <div class="night">명단을 붙여넣으면 틀린 이름·중복·없는 이름을 바로 잡아줘요.</div>
     <a class="go" href="#case">🚨 점검 시작하기</a>
     <div class="stats">
       <div class="stat"><b id="sTotal">77</b><small>등록 인원</small></div>
-      <div class="stat"><b>5</b><small>구역</small></div>
-      <div class="stat"><b>조은서</b><small>팀장 · 1구역</small></div>
+      <div class="stat"><b>4</b><small>구역</small></div>
+      <div class="stat"><b>임한결</b><small>팀장</small></div>
     </div>
   </header>
 
@@ -249,7 +249,7 @@ body.shake .wrap{animation:shake .45s 3}
     <div class="sec-head">
       <span class="sec-no">STEP 03</span>
       <h2 class="sec-title">팀 명단</h2>
-      <p class="sec-desc">1지역 2팀 전체 명단입니다. 점검하면 확인된 사람(✓), 중복(×2), 빠진 사람(흐리게)이 표시됩니다.</p>
+      <p class="sec-desc">1지역 3팀 전체 명단입니다. 점검하면 확인된 사람(✓), 중복(×2), 빠진 사람(흐리게)이 표시됩니다.</p>
     </div>
     <div class="legend">
       <span><i style="background:rgba(47,210,122,.5)"></i>확인됨</span>
@@ -275,28 +275,27 @@ body.shake .wrap{animation:shake .45s 3}
     </div>
   </section>
 
-  <footer>명단 점검 · 1지역 2팀 조은서 팀장</footer>
+  <footer>명단 점검 · 1지역 3팀 임한결 팀장</footer>
 </div>
 
 <script>
 /* ===================== 팀 명단 데이터 ===================== */
 const ZONES = [
-  {zone:'1구역', members:['정동진','신규섭','이재원','이로운','전주은','임재원','박상현','이형석','김경민','정지연','이시온','노지윤','김선웅','손권찬','정국성','최덕규','김태균','한재휘'],
-   extra:[{name:'조은서',label:'조은서',role:'팀장'},{name:'오민영',label:'오민영(해)',role:''}]},
-  {zone:'2구역', members:['홍은화','안은경','성연하','정가윤','김은지','염세원','장은진','임문주','김예슬','최아인','김은별','임정결','성연주','신동선']},
-  {zone:'3구역', members:['백승주','김보민','유지은','송재영','최은서','김지환','조준영','허예진','신희준','김지예','송재현','최서려','박민지','왕소연','김지우','박보경']},
-  {zone:'4구역', members:['이은빈','이다정','김해린','신경섭','윤서영','박채은','안지연','이유진','김도영','김세희','김태용','원은영','박은혜','김현하','김민채']},
-  {zone:'5구역', members:['이재민','허성현','이영수','박슬기','변하은','문준혁','김사랑','이상진','박지수','전상우','오달준','신성윤']}
+  {zone:'1구역', members:['정동진','이구필','연선응','김나은','윤태완','김동욱','오정훈','이은혜','전예진','안종민','안찬중','김승민','김원기','김재준','서아인'],
+   extra:[{name:'임한결',label:'임한결',role:'팀장'},{name:'김채경',label:'김채경(해)',role:''},{name:'천수빈',label:'천수빈(출)',role:''}]},
+  {zone:'2구역', members:['김서하','박민건','강연서','김수연','박정빈','염혜원','박정윤','문재혁','강식','이희진','김지혜','박찬희','이현진','송상우','강민지','남한나']},
+  {zone:'3구역', members:['오유빈','송서아','이주희','김봄이','김서연','성재경','박희원','우선주','변수지','이윤진','유우상','유민상','왕기호','이세훈','전지은','지민재','김승민','이지영'],
+   extra:[{name:'키류유이나',label:'키류유이나(출)',role:''}]},
+  {zone:'4구역', members:['황민하','노관우','김민재','유현서','박진우','박성찬','송사용','한병수','박건희','홍연우','황태영','김상혁','전병규','박희원','이동현']}
 ];
-/* 직분 (표 색 기준) — 1·4·5구역은 수부구역장 없음 */
+/* 직분 (표 색 기준) — 1구역은 수부구역장 없음 */
 const ROLE_OF = {
-  '정동진':'구역장','홍은화':'구역장','백승주':'구역장','이은빈':'구역장','이재민':'구역장',
-  '안은경':'수부구역장','김보민':'수부구역장',
-  '신규섭':'부구역장','이재원':'부구역장','이로운':'부구역장',
-  '성연하':'부구역장','정가윤':'부구역장',
-  '유지은':'부구역장',
-  '이다정':'부구역장','김해린':'부구역장','신경섭':'부구역장',
-  '허성현':'부구역장','이영수':'부구역장'
+  '정동진':'구역장','김서하':'구역장','오유빈':'구역장','황민하':'구역장',
+  '박민건':'수부구역장','송서아':'수부구역장','노관우':'수부구역장',
+  '이구필':'부구역장','연선응':'부구역장','김나은':'부구역장',
+  '강연서':'부구역장','김수연':'부구역장','박정빈':'부구역장',
+  '이주희':'부구역장','김봄이':'부구역장',
+  '김민재':'부구역장','유현서':'부구역장'
 };
 
 const ROSTER = []; // {name, base, zone, idx, role, label}
@@ -309,9 +308,9 @@ const BYNAME = new Map(ROSTER.map(r=>[r.name,r]));
 const IGNORE = new Set(['오전','정오','저녁','인증오류','인증안함','인증만','대체시','심방예배','영상예배','온라인예배','일회성결석','병가','임신','출산','핍박','학업','직장','사유파악안됨','개인사정','믿음부족','연속결석','장기결석','관리가능','관리불가능','기타인원','기타','예배출석','보고','명단','현장출석','줌출석','대면','온라인','오프라인','인원','결석','출석','사유','인증']);
 function isName(t){ return t.length>=2 && !IGNORE.has(t) && !IGNORE.has(t.replace(/(의)?명단$/,'')); }
 /* 개편으로 빠진 사람 — 점검할 때 제외 */
-const REMOVED = ['강연주'];
+const REMOVED = [];
 /* 시험 보고에서만 빠지는 사람 (행정 보고에는 포함) */
-const EXAM_SKIP = ['오민영'];
+const EXAM_SKIP = ['김채경','천수빈','키류유이나'];
 function team(){ return MODE==='exam' ? ROSTER.filter(r=>!EXAM_SKIP.includes(r.name)) : ROSTER; }
 document.getElementById('sTotal').textContent = ROSTER.length;
 
@@ -453,8 +452,19 @@ function investigate(){
     if(E.stated.total!=null && E.stated.total!==team().length) nums.push(`전체 ${E.stated.total} : 시험 대상은 <b>${team().length}</b>명`);
     if(E.report.length!==cnt['오프라인']) nums.push(`오프라인 명단 <b>${cnt['오프라인']}</b>명 · 오프라인 보고 <b>${E.report.length}</b>명`);
   }
-  const missing=team().filter(r=>!seen.has(r.name));
-  lastResult={toks,typo,unk,dup,pair,nums,missing,seen};
+  // 동명이인(김승민, 박희원 등)은 이름이 명단 인원 수만큼 나오면 OK
+  const cnt=n=>team().filter(r=>r.name===n).length;
+  dup=dup.filter(d=>d.raws.length>cnt(d.who.name) || (d.raws[0]||'').includes('오프라인 보고'));
+  const state=new Map(), missing=[];
+  const groups=new Map(); team().forEach(r=>{ if(!groups.has(r.name)) groups.set(r.name,[]); groups.get(r.name).push(r); });
+  groups.forEach((list,n)=>{
+    const sv=seen.get(n), k=sv?sv.raws.length:0;
+    list.forEach((r,i)=>{
+      let st = k>list.length ? 'dup' : i<k ? ((sv.fixed||(list.length>1&&k<list.length))?'fix':'found') : 'miss';
+      state.set(r,st); if(st==='miss') missing.push(r);
+    });
+  });
+  lastResult={toks,typo,unk,dup,pair,nums,missing,seen,state};
   render(lastResult);
   const red = typo.length+dup.length+pair.length+nums.length;
   if(red>0){
@@ -500,22 +510,18 @@ function render(R){
 }
 
 /* ===================== 팀 명단 ===================== */
-function chipState(name){
+function chipState(r){
   if(!lastResult) return '';
-  const s=lastResult.seen.get(name);
-  if(!s) return 'miss';
-  if(s.raws.length>1) return 'dup';
-  if(s.fixed) return 'fix';
-  return 'found';
+  return lastResult.state.get(r)||'miss';
 }
 function chip(r){
   const rc = r.role==='팀장'?'r0':r.role==='구역장'?'r1':r.role==='수부구역장'?'r2':r.role==='부구역장'?'r3':'';
-  return `<div class="chip ${chipState(r.name)}"><span class="n">${r.idx||''}</span><span class="nm">${r.label}</span>${r.role&&rc?`<span class="role ${rc}">${r.role}</span>`:''}</div>`;
+  return `<div class="chip ${chipState(r)}"><span class="n">${r.idx||''}</span><span class="nm">${r.label}</span>${r.role&&rc?`<span class="role ${rc}">${r.role}</span>`:''}</div>`;
 }
 function renderBoard(R){
   document.getElementById('board').innerHTML = ZONES.map(z=>{
     const ms=team().filter(r=>r.zone===z.zone);
-    const ok=R?ms.filter(r=>R.seen.has(r.name)).length:null;
+    const ok=R?ms.filter(r=>R.state.get(r)!=='miss').length:null;
     return `<div class="zcol"><h4>${z.zone}<small>${R?ok+' / ':''}${ms.length}명</small></h4><div class="list">${ms.map(chip).join('')}</div></div>`;
   }).join('');
   document.getElementById('extra').innerHTML='';
@@ -557,60 +563,49 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.getElem
 /* ===================== 기타 ===================== */
 const EXAM_SAMPLE=`❇️ 시험 응시율 보고
 
-▪️2팀 61/77
-대면 : 52
-1 조은서 정동진 신규섭 이재원 이로운 이형석 정지연 박상현 최덕규 정국성 임재원 김경민 한재휘 김태균
-2 홍은화 안은경 성연하 정가윤 최아인 김은지 임문주 신동선 염세원
-3 백승주 김보민 유지은 김지환 허예진 최은서 김지예 박보경 신희준 왕소연 박민지
-4 이은빈 이다정 김해린 신경섭 김현하 김세희 김민채 박은혜 윤서영
-5 이재민 허성현 이영수 전상우 신성윤 김사랑 박지수 문준혁 변하은
+▪️3팀 55/65
+대면 : 50
+1 임한결 정동진 이구필 연선응 김나은 윤태완 김동욱 오정훈 이은혜 전예진 안종민
+2 김서하 박민건 강연서 김수연 박정빈 염혜원 박정윤 문재혁 강식 이희진 김지혜 박찬희
+3 오유빈 송서아 이주희 김봄이 김서연 성재경 박희원 우선주 변수지 이윤진 유우상 유민상 왕기호 이세훈
+4 황민하 노관우 김민재 유현서 박진우 박성찬 송사용 한병수 박건희 홍연우 황태영 김상혁 전병규
 
-온라인 : 9
-1 전주은 김선웅
-2 임정결
-3 조준영 최서려 송재영
-4 안지연 김태용 박채은
-5
+온라인 : 5
+1 안찬중 김승민
+2 이현진
+3 전지은 지민재
 
-오프라인 : 15
-1 이시온 노지윤 손권찬
-2 성연주 장은진 김예슬 김은별
-3 송재현 김지우
-4 원은영 김도영 이유진
-5 오달준 박지수 이상진
+오프라인 : 10
+1 김원기 김재준 서아인
+2 송상우 강민지 남한나
+3 김승민 이지영
+4 박희원 박진우
 
 ➖오프라인 보고
 소속/이름/고유번호/사유/시험 방법(오프라인OR소통불가)
 
 1
-대학1-2-1/이시온/00000000-00000/❌/마음부족/소통불가
-대학1-2-1/노지윤/00000000-00000/❌/마음부족/소통불가
-대학1-2-1/손권찬/00000000-00000/❌/마음부족/오프라인
+대학1-3-1/김원기/00000000-00000/❌/마음부족/소통불가
+대학1-3-1/김재준/00000000-00000/❌/마음부족/오프라인
+대학1-3-1/서아인/00000000-00000/❌/마음부족/오프라인
 
 2
-대학1-2-2/성연주/00000000-00000/❌/마음부족/소통불가
-대학1-2-2/장은진/00000000-00000/❌/마음부족/소통불가
-대학1-2-2/김예슬/00000000-00000/❌/마음부족/오프라인
-대학1-2-2/김은별/00000000-00000/❌/마음부족/오프라인
+대학1-3-2/송상우/00000000-00000/❌/마음부족/소통불가
+대학1-3-2/강민지/00000000-00000/❌/마음부족/오프라인
+대학1-3-2/남한나/00000000-00000/❌/마음부족/오프라인
 
 3
-대학1-2-3/김지우/00000000-00000/❌/마음부족/오프라인
-대학1-2-3/송재현/00000000-00000/❌/마음부족/소통불가
+대학1-3-3/김승민/00000000-00000/❌/마음부족/오프라인
+대학1-3-3/이지영/00000000-00000/❌/마음부족/오프라인
 
 4
-대학1-2-4/원은영/00000000-00000/❌/마음부족/오프라인
-대학1-2-4/김도영/00000000-00000/❌/마음부족/오프라인
-대학1-2-4/이유진/00000000-00000/❌/마음부족/오프라인
-
-5
-대학1-2-5/오달준/00000000-00000/❌/마음부족/소통불가
-대학1-2-5/박슬기/00000000-00000/❌/마음부족/소통불가
-대학1-2-5/이상진/00000000-00000/❌/문맹자/소통불가
+대학1-3-4/박희원/00000000-00000/❌/마음부족/오프라인
+대학1-3-4/이동현/00000000-00000/❌/마음부족/소통불가
 
 🔺자정까지`;
 function fillSample(){
   if(MODE==='exam'){ document.getElementById('input').value=EXAM_SAMPLE; return; }
-  document.getElementById('input').value='11/22 1지역 2팀 점검\n\n1️⃣ 현장출석\n정동진, 신규섭, 이재원3, 이로운\n홍은화/안은경, 성연하\n백승주 김보민 유지은 최서러\n정동진\n이은빈, 이다정, 김해린, 김태옹\n이재민, 허성현, 홍길동\n\n2️⃣ 줌출석\n김지우2, 박민지';
+  document.getElementById('input').value='12/13 1지역 3팀 점검\n\n1️⃣ 현장출석\n임한결, 정동진, 이구필, 연선응, 김나은\n김서하/박민건, 강연서, 김수연\n오유빈 송서아 이주희 김봄이 김승민\n정동진\n황민하, 노관우, 김민재, 유현서, 박희원\n김승민 박희원 홍길동\n\n2️⃣ 줌출석\n박정빈, 염해원';
 }
 function clearAll(){
   document.getElementById('input').value='';
