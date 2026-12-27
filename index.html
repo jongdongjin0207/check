@@ -378,7 +378,7 @@ function setMode(m){
   document.getElementById('tabExam').classList.toggle('on', m==='exam');
   document.getElementById('hint').textContent = m==='admin'
     ? '예) 1️⃣ 현장출석 아래에 이름을 적어주세요'
-    : '예) 대면 : 53 / 온라인 : 9 / 오프라인 : 15 / ➖오프라인 보고';
+    : '예) 대면 : 12++10+12 / 온라인 : 3++(4)+(1) / 오프라인 : 1++1+1';
   lastResult=null; document.getElementById('report').style.display='none'; renderBoard(null);
 }
 
@@ -388,24 +388,42 @@ function nameToks(line){
   return line.replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[\s,，、\/·|;:]+/)
     .map(t=>t.replace(/[^가-힣]/g,'').replace(/(님|씨)$/,'')).filter(isName);
 }
+function parseStated(str){
+  // "53" → 합계, "12++10+12" / "3++(4)+(1)" → 구역별
+  str=(str||'').replace(/\s/g,'');
+  if(!/\d/.test(str)) return null;
+  if(!str.includes('+')) return {total:+str.replace(/\D/g,'')};
+  const zones=str.split('+').map(x=>+(x.replace(/\D/g,'')||0));
+  return {zones, total:zones.reduce((a,b)=>a+b,0)};
+}
 function parseExam(text){
-  const out={items:[], report:[], stated:{}};
-  let sec=null;
+  const out={items:[], report:[], inline:[], stated:{}};
+  let sec=null, zone=0;
   for(const raw of text.split(/\r?\n/)){
-    const line=raw.trim(); if(!line) continue;
-    if(/오프라인\s*보고/.test(line)){ sec='report'; continue; }
-    const h=line.match(/^[^가-힣]*(대면|온라인|오프라인)\s*[:：]?\s*(\d+)?\s*$/);
-    if(h){ sec=h[1]; if(h[2]) out.stated[sec]=+h[2]; continue; }
-    if(!sec){ const m=line.match(/(\d+)\s*\/\s*(\d+)/); if(m){ out.stated.done=+m[1]; out.stated.total=+m[2]; } continue; }
+    let line=raw.trim(); if(!line) continue;
+    if(line.startsWith('*') || line.includes('🔺')) continue;   // 설명·마감 줄
+    if(/오프라인\s*보고/.test(line)){ sec='report'; zone=0; continue; }
+    const h=line.match(/^[^가-힣]*(대면|온라인|오프라인)\s*(?:[:：](.*))?$/);
+    if(h){ sec=h[1]; zone=0; const st=parseStated(h[2]); if(st) out.stated[sec]=st; continue; }
+    if(!sec){ const m=line.match(/(\d*)\s*\/\s*(\d+)/); if(m && /팀|▪/.test(line)){ if(m[1]) out.stated.done=+m[1]; out.stated.total=+m[2]; } continue; }
     if(line.startsWith('*')) continue;
+    const z=line.match(/^(\d)(?=\s|$)\s*(.*)$/);           // "3 오유빈 ..." 또는 "4" 한 줄
+    if(z){ zone=+z[1]; line=z[2]; if(!line) continue; }
     if(sec==='report'){
       if(!line.includes('/') || line.includes('소속')) continue;
       const nm=(line.split('/')[1]||'').replace(/[^가-힣]/g,'');
       if(nm.length>=2) out.report.push(nm);
       continue;
     }
-    nameToks(line).forEach(t=>out.items.push({t,sec}));
+    if(line.includes('/')){                                 // 오프라인 칸에 보고 양식으로 적은 줄
+      const nm=(line.split('/')[1]||'').replace(/[^가-힣]/g,'');
+      if(nm.length>=2){ out.items.push({t:nm,sec,zone}); if(sec==='오프라인') out.inline.push(nm); }
+      continue;
+    }
+    nameToks(line.replace(/[()]/g,' ')).forEach(t=>out.items.push({t,sec,zone}));
   }
+  // 오프라인 칸에 보고 양식으로 적었으면 그것도 오프라인 보고로 인정
+  out.inline.forEach(n=>{ if(!out.report.includes(n)) out.report.push(n); });
   return out;
 }
 
@@ -446,7 +464,10 @@ function investigate(){
     rep.forEach((r,n)=>{ if(!offline.has(n)) pair.push({who:r.who, msg:'오프라인 보고엔 있는데 <b>오프라인 명단에 없어요</b>'}); });
     // 숫자
     const cnt={}; SECS.forEach(k=>cnt[k]=E.items.filter(x=>x.sec===k).length);
-    SECS.forEach(k=>{ if(E.stated[k]!=null && E.stated[k]!==cnt[k]) nums.push(`${k} : 적힌 숫자 <b>${E.stated[k]}</b> · 실제 이름 <b>${cnt[k]}</b>명`); });
+    SECS.forEach(k=>{ const st=E.stated[k]; if(!st) return;
+      if(st.zones){ st.zones.forEach((v,i)=>{ const real=E.items.filter(x=>x.sec===k&&x.zone===i+1).length;
+          if(v!==real) nums.push(`${k} ${i+1}구역 : 적힌 숫자 <b>${v}</b> · 실제 이름 <b>${real}</b>명`); }); }
+      else if(st.total!==cnt[k]) nums.push(`${k} : 적힌 숫자 <b>${st.total}</b> · 실제 이름 <b>${cnt[k]}</b>명`); });
     if(E.stated.done!=null && E.stated.done!==cnt['대면']+cnt['온라인']) nums.push(`응시 ${E.stated.done} : 대면+온라인 실제 <b>${cnt['대면']+cnt['온라인']}</b>명`);
     if(E.stated.total!=null && E.stated.total!==team().length) nums.push(`전체 ${E.stated.total} : 시험 대상은 <b>${team().length}</b>명`);
     if(E.report.length!==cnt['오프라인']) nums.push(`오프라인 명단 <b>${cnt['오프라인']}</b>명 · 오프라인 보고 <b>${E.report.length}</b>명`);
@@ -560,47 +581,35 @@ function closeAlarm(){
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.getElementById('alarm').classList.contains('on')) closeAlarm(); });
 
 /* ===================== 기타 ===================== */
-const EXAM_SAMPLE=`❇️ 시험 응시율 보고
+const EXAM_SAMPLE=`❇️ 대면시험 응시율 보고
 
-▪️3팀 53/62
-대면 : 48
-1 임한결 정동진 이구필 연선응 김나은 윤태완 김동욱 오정훈 이은혜 전예진 안종민
-2 김서하 박민건 강연서 김수연 박정빈 염혜원 박정윤 문재혁 강식 이희진 김지혜 박찬희
-3 오유빈 송서아 이주희 김봄이 김서연 성재경 박희원 우선주 변수지 이윤진 유민상 왕기호 이세훈
-4 황민하 노관우 김민재 유현서 박진우 박성찬 한병수 박건희 홍연우 황태영 김상혁 전병규
+▪️3팀 /62
 
-온라인 : 5
-1 안찬중 김승민
-2 이현진
-3 전지은 지민재
+대면 : 12++10+12
+1 임한결 정동진 이구필 연선응 김재준 서아인 안찬중 윤태완 김승민 전예진 김나은 안종민
+2
+3 오유빈 지민재 성재경 왕기호 이세훈 이윤진 김승민2 전지은 왕기호 유민상
+4 황민하 노관우 김민재 유현서 황태영 전병규 이동현 박희원2 홍연우 박건희 박진우 박성찬
 
-오프라인 : 9
-1 김원기 김재준 서아인
-2 송상우 남한나
-3 김승민 이지영
-4 박희원 박진우
+온라인 : 3++(4)+(1)
+1 오정훈 이은혜 김동욱
+2
+3 (김서연 변수지 우선주 송서아)
+4 (한병수)
+
+오프라인 : 1++1+1
+1 대학1-3-1/김원기//소통불가
+2
+3 대학1-3-3/박희원1/00000000-00000/오프라인
+4
+대학1-3-4/김상혁/00000000-00000/믿음부족/소통불가
 
 ➖오프라인 보고
 소속/이름/고유번호/사유/시험 방법(오프라인OR소통불가)
+*오프라인 : 내용전달 가능자
+*소통불가 : 내용전달 자체가 어려운자
 
-1
-대학1-3-1/김원기/00000000-00000/❌/마음부족/소통불가
-대학1-3-1/김재준/00000000-00000/❌/마음부족/오프라인
-대학1-3-1/서아인/00000000-00000/❌/마음부족/오프라인
-
-2
-대학1-3-2/송상우/00000000-00000/❌/마음부족/소통불가
-대학1-3-2/남한나/00000000-00000/❌/마음부족/오프라인
-
-3
-대학1-3-3/김승민/00000000-00000/❌/마음부족/오프라인
-대학1-3-3/이지영/00000000-00000/❌/마음부족/오프라인
-
-4
-대학1-3-4/박희원/00000000-00000/❌/마음부족/오프라인
-대학1-3-4/이동현/00000000-00000/❌/마음부족/소통불가
-
-🔺자정까지`;
+🔺오후11시`;
 function fillSample(){
   if(MODE==='exam'){ document.getElementById('input').value=EXAM_SAMPLE; return; }
   document.getElementById('input').value='12/13 1지역 3팀 점검\n\n1️⃣ 현장출석\n임한결, 정동진, 이구필, 연선응, 김나은\n김서하/박민건, 강연서, 김수연\n오유빈 송서아 이주희 김봄이 김승민\n정동진\n황민하, 노관우, 김민재, 유현서, 박희원\n김승민 박희원 홍길동\n\n2️⃣ 줌출석\n박정빈, 염해원';
